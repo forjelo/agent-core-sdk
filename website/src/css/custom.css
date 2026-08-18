@@ -1,0 +1,20 @@
+:root {
+  --ifm-color-primary: #5b5bd6;
+  --ifm-color-primary-dark: #4747c9;
+  --ifm-color-primary-darker: #3e3ebf;
+  --ifm-color-primary-darkest: #33339d;
+  --ifm-color-primary-light: #7070dd;
+  --ifm-color-primary-lighter: #7b7be1;
+  --ifm-color-primary-lightest: #9d9dea;
+  --ifm-code-font-size: 95%;
+}
+
+[data-theme='dark'] {
+  --ifm-color-primary: #a8a8ff;
+  --ifm-background-color: #111116;
+  --ifm-background-surface-color: #181820;
+}
+
+.hero--primary {
+  background: linear-gradient(135deg, #23233d, #111116);
+}

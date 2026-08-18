@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+.agentcore/
+.env
+.env.*
+!.env.example
+website/node_modules/
+website/build/
+.DS_Store

@@ -1,4 +1,4 @@
-# Agent Core SDK v0.9.0
+# Agent Core SDK v0.9.2
 
 A domain-neutral Python core for building and operating project-scoped AI agents. Agent Core owns durable sessions, SQLite-WAL memory, FAISS/RagGraph retrieval, semantic LLM routing, Vault boundaries, MCP registration, Playwright, background tasks, sub-agents and an administrative Control MCP. Specialist behavior stays outside the core.
 
@@ -226,6 +226,25 @@ agentcore memory inspect
 agentcore tasks list
 agentcore rag index .
 ```
+
+
+## Platform-neutral runtime contract (v0.9.2)
+
+The SDK no longer owns Kubernetes/GitOps topology. `contract/runtime.yaml` declares only the application contract: commands, ports, health endpoints, state semantics, expected configuration names, remote executor behavior and UI integration paths.
+
+```text
+AgentCore repo                    Platform/infra deploy
+├─ code                           ├─ cluster/node placement
+├─ Dockerfile                     ├─ labels/affinity/tolerations
+├─ runtime contract               ├─ CPU/RAM/autoscaling
+├─ health endpoints               ├─ central Vault/OpenBao + identity
+└─ stateless executor protocol    ├─ storage/ingress/TLS
+                                  └─ GitOps/ArgoCD/rollout
+```
+
+The logical execution split remains intact: durable session/RAG/SQLite state stays with the runtime, while `agentcore executor serve` is stateless and may run on interruptible capacity. Remote execution falls back locally when configured. No infrastructure-specific labels, ArgoCD Applications or Kubernetes Secret objects live in this repository.
+
+The container workflow only builds/publishes the image. Image promotion and deployment pinning belong to the platform CI/CD. See `docs/runtime-contract.md`.
 
 ## Open source
 

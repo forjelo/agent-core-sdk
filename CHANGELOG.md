@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.9.2
+
+- Replaced infrastructure-specific Helm/ArgoCD manifests with `contract/runtime.yaml`.
+- Removed node labels/selectors, GitOps pinning and Kubernetes Secret/ExternalSecret assumptions from the SDK repository.
+- Container CI now builds/publishes only; image promotion and deployment remain platform-owned.
+- Added `AGENTCORE_CONTROL_MCP_URL` so infrastructure can choose Control MCP topology without patching AgentCore.
+- Preserved the v0.9.1 stateless executor, interruption tolerance and local fallback semantics without dictating where workloads run.
+- Documented the ownership boundary between AgentCore and the platform's central Vault/OpenBao, workload identity, storage, ingress and rollout systems.
+
+## 0.9.1
+
+- Added two-node K3s/Helm deployment topology: stateful runtime + Open WebUI on the regular node, stateless executor on Spot.
+- Added authenticated stateless remote executor and `agentcore executor serve`.
+- Agent turns can offload runtime/summarize/research model work to Spot while keeping SQLite WAL, RAG and session state on the regular node.
+- Spot executor failure automatically falls back to the local router by default; architecture/Fable remains local unless explicitly enabled.
+- Added Kubernetes environment-secret fallback without exporting Vault plaintext.
+- Added Docker image, GHCR build workflow, immutable SHA image pinning and ArgoCD Application manifest.
+- Added node-label bootstrap script using `forjelo.io/pool=core|spot`.
+
+
 ## 0.9.0
 
 - Added an OpenAI-compatible AgentCore gateway with `/v1/models` and `/v1/chat/completions`.

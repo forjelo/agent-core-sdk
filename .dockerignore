@@ -1,0 +1,10 @@
+.git
+.github
+.venv
+.agentcore
+__pycache__
+*.py[cod]
+.pytest_cache
+website/node_modules
+*.zip
+.env

@@ -566,3 +566,44 @@ def test_v09_gateway_stream_shape(tmp_path: Path, monkeypatch):
     assert response.status_code == 200
     assert "data: [DONE]" in response.text
     assert "streamed reply" in response.text
+
+
+def test_v092_gateway_control_mcp_target_is_platform_configurable(tmp_path: Path, monkeypatch):
+    import types
+    from fastapi.testclient import TestClient
+    import httpx
+    import agentcore.gateway as gateway
+
+    root = tmp_path / "project"
+    assert main(["init", str(root), "--name", "demo", "--non-interactive"]) == 0
+    key = gateway.ensure_gateway_key(root)
+    target = "http://control.internal:9911/mcp"
+    monkeypatch.setenv("AGENTCORE_CONTROL_MCP_URL", target)
+    seen = {}
+
+    class FakeResponse:
+        status_code = 200
+        content = b'{}'
+        headers = {"content-type": "application/json"}
+
+    class FakeAsyncClient:
+        def __init__(self, *args, **kwargs):
+            pass
+        async def __aenter__(self):
+            return self
+        async def __aexit__(self, exc_type, exc, tb):
+            return False
+        async def request(self, method, url, **kwargs):
+            seen["method"] = method
+            seen["url"] = url
+            return FakeResponse()
+
+    monkeypatch.setattr(httpx, "AsyncClient", FakeAsyncClient)
+    client = TestClient(gateway.build_gateway_app(root))
+    response = client.post(
+        "/control/mcp",
+        headers={"Authorization": f"Bearer {key}"},
+        content=b"{}",
+    )
+    assert response.status_code == 200
+    assert seen == {"method": "POST", "url": target}

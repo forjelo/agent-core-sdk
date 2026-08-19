@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import secrets
 import sqlite3
 import time
@@ -19,6 +20,9 @@ def _state_dir(root: Path) -> Path:
 
 def ensure_gateway_key(root: str | Path) -> str:
     root = Path(root).expanduser().resolve()
+    env_value = os.getenv("AGENTCORE_GATEWAY_KEY", "").strip()
+    if env_value:
+        return env_value
     path = _state_dir(root) / "gateway.key"
     path.parent.mkdir(parents=True, exist_ok=True)
     if path.exists():
@@ -131,7 +135,8 @@ def build_gateway_app(root: str | Path = ".", *, control_port: int = 8765):
     root = Path(root).expanduser().resolve()
     expected_key = ensure_gateway_key(root)
     sessions = ChatSessionMap(root)
-    app = FastAPI(title="AgentCore OpenAI-Compatible Gateway", version="0.9.0")
+    control_mcp_url = os.getenv("AGENTCORE_CONTROL_MCP_URL", "").strip() or f"http://127.0.0.1:{int(control_port)}/mcp"
+    app = FastAPI(title="AgentCore OpenAI-Compatible Gateway", version="0.9.2")
 
     def authorize(authorization: str | None) -> None:
         if not authorization or not authorization.startswith("Bearer "):
@@ -142,7 +147,7 @@ def build_gateway_app(root: str | Path = ".", *, control_port: int = 8765):
 
     @app.get("/health")
     def health() -> dict[str, Any]:
-        return {"ok": True, "version": "0.9.0", "agents": list_agents(root)}
+        return {"ok": True, "version": "0.9.2", "agents": list_agents(root)}
 
     @app.get("/v1/models")
     def models(authorization: str | None = Header(default=None)) -> dict[str, Any]:
@@ -178,7 +183,7 @@ def build_gateway_app(root: str | Path = ".", *, control_port: int = 8765):
         async with httpx.AsyncClient(timeout=120.0) as client:
             response = await client.request(
                 request.method,
-                f"http://127.0.0.1:{int(control_port)}/mcp",
+                control_mcp_url,
                 content=body,
                 headers=forwarded_headers,
                 params=dict(request.query_params),

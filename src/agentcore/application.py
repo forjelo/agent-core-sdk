@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+import os
 from pathlib import Path
 from typing import Any
 
@@ -56,7 +57,14 @@ def _provider(config: dict[str, Any], name: str, vault: AgentVault):
         raise KeyError(f"provider {name!r} missing from agentcore.toml")
     kind = p.get("kind")
     secret_name = p.get("secret")
-    ref = vault.ref(secret_name) if secret_name else None
+    ref = None
+    if secret_name:
+        try:
+            ref = vault.ref(secret_name)
+        except KeyError:
+            # Kubernetes/OpenBao/ExternalSecret deployments may inject provider credentials
+            # directly as environment variables without copying them into AgentVault.
+            ref = None
 
     if kind == "gemini":
         return GeminiAdapter(
@@ -110,7 +118,12 @@ def load_application(
 
     vault_cfg = cfg.get("vault", {})
     keyring_id = vault_cfg.get("keyring_id") or project_cfg.get("name") or root.name
-    vault = AgentVault(state_dir / "vault.sqlite3", keyring_id=keyring_id)
+    env_vault_key = os.getenv("AGENTCORE_VAULT_KEY")
+    vault = AgentVault(
+        state_dir / "vault.sqlite3",
+        key=env_vault_key.encode() if env_vault_key else None,
+        keyring_id=keyring_id,
+    )
 
     router_cfg = cfg.get("router", {})
     summarize_name = router_cfg.get("summarize", "deepseek")
@@ -191,9 +204,24 @@ def load_application(
         spawn_cfg = cfg.get("spawn", {})
         agent_config = {}
 
+    kernel_model = router
+    executor_url = os.getenv("AGENTCORE_EXECUTOR_URL") or cfg.get("execution", {}).get("remote_url")
+    if executor_url:
+        from agentcore.executor import RemoteModelAdapter
+        raw_routes = os.getenv("AGENTCORE_EXECUTOR_ROUTES", "runtime,summarize,research")
+        allowed_routes = {ModelRoute(item.strip()) for item in raw_routes.split(",") if item.strip()}
+        kernel_model = RemoteModelAdapter(
+            router,
+            url=executor_url,
+            token=os.getenv("AGENTCORE_EXECUTOR_TOKEN"),
+            config=cfg,
+            allowed_routes=allowed_routes,
+            fallback_local=os.getenv("AGENTCORE_EXECUTOR_FALLBACK_LOCAL", "true").lower() not in {"0", "false", "no"},
+        )
+
     kernel = AgentKernel(
         project=project,
-        model=router,
+        model=kernel_model,
         system_prompt=system_prompt,
         rag=rag,
         skills=skills,

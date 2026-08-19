@@ -1,4 +1,4 @@
-__version__ = "0.9.0"
+__version__ = "0.9.2"
 
 from .runtime import (
     AgentKernel, ModelAdapter, SpawnPolicy, SubAgentBudget, SubAgentManager,
@@ -21,6 +21,7 @@ from .browser import PlaywrightBrowser, BrowserObservation, BrowserPolicyError, 
 from .agents import AgentProfile, PromptHistory, create_agent, clone_agent, delete_agent, rename_agent, list_agents, resolve_agent_name
 from .home import HomeRegistry, GlobalProfile, agentcore_home
 from .control import AgentControlPlane, CalibrationProposal, CalibrationStore, ProposalStatus, build_control_mcp, serve_control_mcp
+from .executor import RemoteModelAdapter, build_executor_app, serve_executor
 
 __all__ = [
     "__version__",
@@ -35,6 +36,7 @@ __all__ = [
     "AgentProfile", "PromptHistory", "create_agent", "clone_agent", "delete_agent", "rename_agent", "list_agents", "resolve_agent_name",
     "HomeRegistry", "GlobalProfile", "agentcore_home",
     "AgentControlPlane", "CalibrationProposal", "CalibrationStore", "ProposalStatus", "build_control_mcp", "serve_control_mcp",
+    "RemoteModelAdapter", "build_executor_app", "serve_executor",
 ]
 
 from .application import AgentApplication, load_application

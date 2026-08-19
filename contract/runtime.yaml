@@ -1,0 +1,112 @@
+apiVersion: agentcore.forjelo.io/v1alpha1
+kind: RuntimeContract
+metadata:
+  name: agentcore
+  version: 0.9.2
+spec:
+  image:
+    build: Dockerfile
+    entrypoint: agentcore
+    architectures: [amd64, arm64]
+
+  components:
+    runtime:
+      command: ["serve", "--path", "/workspace", "--host", "0.0.0.0", "--port", "8787"]
+      state:
+        durable: true
+        exclusiveWriter: true
+        paths: ["/workspace"]
+      interruptionTolerance: low
+      network:
+        ports:
+          - {name: gateway, port: 8787, protocol: http}
+        health:
+          path: /health
+          port: 8787
+      configuration:
+        required:
+          - AGENTCORE_GATEWAY_KEY
+        optional:
+          - AGENTCORE_CONTROL_MCP_URL
+          - AGENTCORE_EXECUTOR_URL
+          - AGENTCORE_EXECUTOR_TOKEN
+          - AGENTCORE_EXECUTOR_ROUTES
+          - AGENTCORE_EXECUTOR_FALLBACK_LOCAL
+          - AGENTCORE_VAULT_KEY
+        providerCredentials:
+          source: platform-managed
+          namesAreResolvedFromAgentConfig: true
+          defaultNames:
+            - DEEPSEEK_API_KEY
+            - GEMINI_API_KEY
+            - ORCAROUTER_API_KEY
+            - ANTHROPIC_API_KEY
+
+    controlMcp:
+      command: ["control", "serve", "--path", "/workspace", "--transport", "streamable-http", "--host", "0.0.0.0", "--port", "8765"]
+      state:
+        durable: true
+        sharedWith: runtime
+      interruptionTolerance: low
+      network:
+        ports:
+          - {name: control-mcp, port: 8765, protocol: http}
+        health:
+          type: process
+      configuration:
+        optional:
+          - AGENTCORE_VAULT_KEY
+      exposure:
+        directPublicAccess: false
+        preferredPath: gateway:/control/mcp
+
+    executor:
+      command: ["executor", "serve", "--host", "0.0.0.0", "--port", "8790"]
+      state:
+        durable: false
+        paths: []
+      interruptionTolerance: high
+      retryable: true
+      network:
+        ports:
+          - {name: executor, port: 8790, protocol: http}
+        health:
+          path: /health
+          port: 8790
+      configuration:
+        required:
+          - AGENTCORE_EXECUTOR_TOKEN
+        providerCredentials:
+          source: platform-managed
+          namesAreResolvedFromAgentConfig: true
+          defaultNames:
+            - DEEPSEEK_API_KEY
+            - GEMINI_API_KEY
+            - ORCAROUTER_API_KEY
+            - ANTHROPIC_API_KEY
+
+  integrations:
+    openWebUi:
+      openAiBasePath: /v1
+      modelsPath: /v1/models
+      chatCompletionsPath: /v1/chat/completions
+      controlMcpPath: /control/mcp
+
+  ownershipBoundary:
+    sdkOwns:
+      - process commands and ports
+      - health endpoints
+      - durable versus stateless state semantics
+      - runtime configuration names
+      - remote-executor protocol and local fallback semantics
+    platformOwns:
+      - cluster and node placement
+      - labels, selectors, affinity and tolerations
+      - requests, limits and autoscaling
+      - secret and credential retrieval
+      - Vault/OpenBao integration and workload identity
+      - ingress, DNS and TLS
+      - persistence implementation and storage classes
+      - GitOps, ArgoCD and rollout policy
+      - image promotion and environment pinning
+      - Open WebUI deployment lifecycle

@@ -30,6 +30,7 @@ from agentcore.home import HomeRegistry, agentcore_home
 from agentcore.control import AgentControlPlane, serve_control_mcp
 from agentcore.gateway import ensure_gateway_key, serve_gateway
 from agentcore.ui import ui_down, ui_status, ui_up
+from agentcore.executor import serve_executor
 
 
 def _yes_no(prompt: str, default: bool = True, *, non_interactive: bool = False) -> bool:
@@ -1237,7 +1238,13 @@ def cmd_serve(args: argparse.Namespace) -> int:
     ensure_gateway_key(root)
     print(f"AgentCore Gateway: http://{args.host}:{args.port}/v1", file=sys.stderr)
     print(f"API key stored locally at: {key_path}", file=sys.stderr)
-    serve_gateway(root, host=args.host, port=args.port)
+    serve_gateway(root, host=args.host, port=args.port, control_port=args.control_port)
+    return 0
+
+
+def cmd_executor_serve(args: argparse.Namespace) -> int:
+    print(f"AgentCore Executor: http://{args.host}:{args.port}", file=sys.stderr)
+    serve_executor(host=args.host, port=args.port)
     return 0
 
 
@@ -1246,10 +1253,10 @@ def cmd_gateway_key(args: argparse.Namespace) -> int:
     path = root / ".agentcore" / "gateway.key"
     if args.rotate and path.exists():
         path.unlink()
-    ensure_gateway_key(root)
-    print(path)
+    key = ensure_gateway_key(root)
+    print(path if path.exists() else "AGENTCORE_GATEWAY_KEY")
     if args.show:
-        print(path.read_text(encoding="utf-8").strip())
+        print(key)
     else:
         print("Use --show only when configuring a trusted local UI/client.")
     return 0
@@ -1632,7 +1639,14 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--path")
     sp.add_argument("--host", default="127.0.0.1")
     sp.add_argument("--port", type=int, default=8787)
+    sp.add_argument("--control-port", type=int, default=8765)
     sp.set_defaults(func=cmd_serve)
+
+    executor = sub.add_parser("executor", help="Run stateless remote execution workers").add_subparsers(dest="executor_cmd", required=True)
+    sp = executor.add_parser("serve", help="Serve a stateless AgentCore execution worker")
+    sp.add_argument("--host", default="0.0.0.0")
+    sp.add_argument("--port", type=int, default=8790)
+    sp.set_defaults(func=cmd_executor_serve)
 
     gateway = sub.add_parser("gateway", help="Manage the local OpenAI-compatible gateway").add_subparsers(dest="gateway_cmd", required=True)
     sp = gateway.add_parser("key", help="Create/show/rotate the local UI gateway API key")

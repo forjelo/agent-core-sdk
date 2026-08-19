@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#0b0c10"/>
+      <stop offset="1" stop-color="#191725"/>
+    </linearGradient>
+    <radialGradient id="r" cx="0" cy="0" r="1" gradientTransform="translate(300 80) rotate(35) scale(620 420)">
+      <stop stop-color="#665cff" stop-opacity=".38"/>
+      <stop offset="1" stop-color="#665cff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#g)"/>
+  <rect width="1200" height="630" fill="url(#r)"/>
+  <text x="86" y="250" fill="#a59fff" font-family="Arial, sans-serif" font-size="28" font-weight="700" letter-spacing="7">AGENT CORE SDK</text>
+  <text x="84" y="344" fill="#f5f5fb" font-family="Arial, sans-serif" font-size="72" font-weight="700">Build agents.</text>
+  <text x="84" y="425" fill="#aeb0bf" font-family="Arial, sans-serif" font-size="72" font-weight="700">Keep the core composable.</text>
+  <text x="86" y="505" fill="#747887" font-family="Arial, sans-serif" font-size="26">Sessions · RAG · Memory · MCP · Router · Runtime</text>
+</svg>

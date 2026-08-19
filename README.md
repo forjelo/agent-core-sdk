@@ -1,4 +1,4 @@
-# Agent Core SDK v0.9.2
+# Agent Core SDK v0.9.3
 
 A domain-neutral Python core for building and operating project-scoped AI agents. Agent Core owns durable sessions, SQLite-WAL memory, FAISS/RagGraph retrieval, semantic LLM routing, Vault boundaries, MCP registration, Playwright, background tasks, sub-agents and an administrative Control MCP. Specialist behavior stays outside the core.
 

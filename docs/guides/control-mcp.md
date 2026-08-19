@@ -3,6 +3,18 @@ sidebar_position: 2
 ---
 # Agent Control MCP and calibration
 
+<div className="ac-doc-hero">
+  <span className="ac-kicker">HUMAN-GOVERNED CONTROL PLANE</span>
+  <p>Let trusted operator LLMs inspect and improve an agent without giving them raw filesystem access, Vault plaintext or permission to silently rewrite the runtime.</p>
+</div>
+
+<div className="ac-flow">
+  <div><span>01</span><strong>Inspect</strong></div>
+  <div><span>02</span><strong>Propose + evaluate</strong></div>
+  <div><span>03</span><strong>Human approval</strong></div>
+  <div><span>04</span><strong>Commit or rollback</strong></div>
+</div>
+
 v0.8 exposes an administrative MCP surface so trusted operator LLMs can inspect and calibrate an Agent Core agent without being given direct filesystem or Vault access.
 
 ## Security model

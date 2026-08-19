@@ -3,11 +3,23 @@ sidebar_position: 1
 ---
 # Architecture
 
+<div className="ac-doc-hero">
+  <span className="ac-kicker">CORE BOUNDARIES</span>
+  <p>AgentCore is intentionally domain-neutral: specialists provide identity and capability; the kernel provides durable context, execution primitives and governed administration.</p>
+</div>
+
+<div className="ac-flow">
+  <div><span>CLIENT</span><strong>CLI · Open WebUI · MCP</strong></div>
+  <div><span>SPECIALIST</span><strong>AGENT.md · SKILL.md · tools</strong></div>
+  <div><span>KERNEL</span><strong>Sessions · RAG · router · tasks</strong></div>
+  <div><span>EXECUTION</span><strong>Local or remote stateless worker</strong></div>
+</div>
+
 ```text
 Operator LLM / CLI
   │
   ├─ Control MCP
-  │    └─ inspect -> propose -> evaluate -> approve -> commit -> rollback
+  │    └─ inspect → propose → evaluate → approve → commit → rollback
   │
 Specialist package
   ├─ AGENT.md / SKILL.md / runtime MCP / tools

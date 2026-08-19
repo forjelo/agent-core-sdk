@@ -1,5 +1,17 @@
 # Open WebUI visual console
 
+<div className="ac-doc-hero">
+  <span className="ac-kicker">VISUAL-FIRST OPERATIONS</span>
+  <p>Use Open WebUI as the everyday surface: named AgentCore agents show up as selectable models, while Control MCP turns chat into an audited administration console.</p>
+</div>
+
+<div className="ac-flow">
+  <div><span>UI</span><strong>Open WebUI chat</strong></div>
+  <div><span>API</span><strong>OpenAI-compatible gateway</strong></div>
+  <div><span>CORE</span><strong>AgentKernel + durable session</strong></div>
+  <div><span>ADMIN</span><strong>Control MCP</strong></div>
+</div>
+
 Agent Core v0.9 exposes named agents as OpenAI-compatible models and can run a local Open WebUI stack.
 
 ## Start

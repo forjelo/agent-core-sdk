@@ -1,4 +1,4 @@
-__version__ = "0.9.2"
+__version__ = "0.9.3"
 
 from .runtime import (
     AgentKernel, ModelAdapter, SpawnPolicy, SubAgentBudget, SubAgentManager,

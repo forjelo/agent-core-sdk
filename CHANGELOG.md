@@ -1,5 +1,13 @@
 # Changelog
 
+
+## 0.9.3
+
+- Rebuilt the Docusaurus experience as a product-grade documentation surface with a visual landing page, dark/light themes, explicit navigation groups, richer code/document styling and local visual assets.
+- Added first-class navigation for Control MCP, Open WebUI, runtime architecture, memory/RAG, router and Vault.
+- Updated the GitHub Pages docs workflow to Node 24 and `actions/upload-pages-artifact@v4`.
+- Kept runtime behavior and the platform-neutral deployment contract unchanged from v0.9.2.
+
 ## 0.9.2
 
 - Replaced infrastructure-specific Helm/ArgoCD manifests with `contract/runtime.yaml`.
